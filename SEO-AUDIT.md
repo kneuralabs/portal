@@ -97,6 +97,23 @@ most reliably, and WebP/AVIF OG images risk broken preview cards.
 
 ---
 
+## Fixed — fifth pass (2026-07-02) — dedicated service pages
+
+Created four dedicated, keyword-targeted service landing pages from the existing
+`services.html` content (backlog B3):
+
+| # | Change | Why it matters | Impact |
+|---|--------|----------------|--------|
+| 12 | New pages `ai-risk-assessment.html`, `governance-framework-setup.html`, `ai-standards-readiness.html`, `it-modernization.html` — each with hero, six deliverables, a 3-question FAQ, the S1→S4 program chain, and CTA, reusing the existing CSS (no new styles). | Commercial-intent long-tail targeting (e.g. "AI risk assessment", "ISO 42001 readiness") that one combined page can't rank for. | High |
+| 13 | Per-page JSON-LD: `Service` + `BreadcrumbList` + `FAQPage`. | Rich-result eligibility (breadcrumbs, FAQs) and an AI-search citation surface. | Med |
+| 14 | Internal linking: nav "Services" dropdown + footer now link to all four; `services.html` rows deep-link via "Full details →"; each page cross-links the other three. Added all four to `sitemap.xml`. | Hub-and-spoke topical cluster; no orphans; crawl paths from every page. | Med |
+
+Verified in headless Chromium (all 16 pages): every new page renders with the
+shared design system, one `<h1>`, canonical, valid schema, nav/footer injected,
+zero console errors, zero failed requests; all 16 internal link targets resolve.
+
+---
+
 ## Continuous Improvement Backlog
 
 Ordered by (impact ÷ effort). None are blocking; the Critical/High items are done.
@@ -105,7 +122,7 @@ Ordered by (impact ÷ effort). None are blocking; the Critical/High items are do
 |----|----------|------|--------|--------|
 | ~~B1~~ | ✅ Done | ~~Self-host fonts.~~ Done in the second pass above — latin-subset Inter + JetBrains Mono, self-hosted under `assets/fonts/`, render-blocking Google Fonts request removed. | High | Med |
 | ~~B2~~ | ✅ Done | ~~Modern image formats.~~ Logo shipped as AVIF + WebP via `<picture>` (fourth pass); `og-image` left PNG for scraper compatibility. | Med | Med |
-| B3 | Med | **Dedicated S1–S4 service pages.** Individual landing pages (one per service) would target commercial-intent long-tail keywords far better than a single `services.html`, and enable per-service `Service`/`FAQPage` schema and internal linking hubs. | High | High |
+| ~~B3~~ | ✅ Done | ~~Dedicated S1–S4 service pages.~~ Four pages shipped (fifth pass) with Service + BreadcrumbList + FAQPage schema and full hub-and-spoke internal linking. | High | High |
 | B4 | Med | Add `Article`/`BlogPosting` schema to Insights entries if/when they become dated articles (currently `FAQPage`, which is correct for the Q&A format). | Med | Low |
 | ~~B5~~ | ⊘ Won't do | `BreadcrumbList` JSON-LD on `pages/privacy.html`/`pages/terms.html` — evaluated and skipped: both are `noindex`, so schema is inert (no rich results). Reconsider only if they're made indexable. | Low | Low |
 | ~~B6~~ | ✅ Mostly done | `lang="en-US"` set on all 12 pages (third pass). `<meta name="keywords">` left in place — deprecated/ignored by search engines but harmless; removing it is pure churn. | Low | Low |
