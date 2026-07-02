@@ -1,9 +1,18 @@
+# robots.txt — https://kneuralabs.com
+# Every page is public and crawlable. No paths disallowed.
+
 User-agent: *
 Allow: /
-Disallow: /pages/
 
-# AI crawlers — allow indexing for AI search results
+# AI crawlers — explicitly welcomed so Kneuralabs can be cited in
+# AI Overviews, ChatGPT, Claude, Gemini, and Perplexity results.
 User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
 Allow: /
 
 User-agent: ClaudeBot
@@ -12,22 +21,7 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-User-agent: Googlebot
+User-agent: Google-Extended
 Allow: /
 
-User-agent: Bingbot
-Allow: /
-
-User-agent: Slurp
-Allow: /
-
-User-agent: DuckDuckBot
-Allow: /
-
-User-agent: Baiduspider
-Allow: /
-
-User-agent: YandexBot
-Allow: /
-
-Sitemap: https://www.kneuralabs.com/sitemap.xml
+Sitemap: https://kneuralabs.com/sitemap.xml

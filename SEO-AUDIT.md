@@ -1,0 +1,90 @@
+# SEO Audit — kneuralabs.com
+
+_Last updated: 2026-07-02 · Static site (GitHub Pages), apex domain `kneuralabs.com`._
+
+This document records the technical/content SEO audit of the site and tracks the
+continuous-improvement backlog. It is the companion to `DESIGN-CRITIQUE.md` and
+`CONTENT-CRITIQUE.md`.
+
+---
+
+## Executive Summary
+
+The site was already in strong shape — clean semantic HTML, one `<h1>` per page,
+rich JSON-LD on most pages, an `FAQPage` on Insights, a `WebApplication` on the
+savings calculator, sensible titles/descriptions, and AI-crawler-friendly
+`robots.txt`. The highest-impact problems were **infrastructural**, not content.
+
+Scores are informed estimates (no live Lighthouse/CrUX field data available from
+this environment — see backlog item B7).
+
+| Dimension            | Before | After (this pass) |
+|----------------------|:------:|:-----------------:|
+| Overall SEO          |  ~78   |       ~90         |
+| Technical SEO        |  ~72   |       ~92         |
+| Content SEO          |  ~88   |       ~88         |
+| Performance          |  ~70   |       ~82         |
+| Accessibility        |  ~90   |       ~90         |
+| AI Search Readiness  |  ~86   |       ~92         |
+
+### Top issues found (all Critical/High fixed this pass)
+
+1. **Canonical host mismatch (Critical).** `CNAME` serves the apex
+   `kneuralabs.com`, but all 90 canonical/OG/Twitter/sitemap/JSON-LD URLs pointed
+   at `www.kneuralabs.com` — a host that (at best) 301-redirects to the apex and
+   (if the `www` DNS record is absent) does not resolve at all. Self-referential
+   canonicals pointing at a redirecting/dead host split ranking signals.
+2. **Trust pages blocked from crawl (High).** `robots.txt` had `Disallow: /pages/`,
+   hiding Privacy and Terms — EEAT trust signals — from crawlers, and they were
+   absent from the sitemap.
+3. **424 KB logo on every page (High).** `logo.png` was 627×627 / 424 KB but is
+   never rendered larger than 60 px. It loads on every page (nav + footer),
+   inflating transfer size and hurting LCP/FCP.
+4. **`studio.html` had no structured data (Medium).** The only page with zero
+   JSON-LD, despite being the largest page.
+5. **Home meta description 2× too long (Low).** 305 chars → truncated in SERPs.
+
+---
+
+## Fixed in this pass
+
+| # | Change | Why it matters | Impact |
+|---|--------|----------------|--------|
+| 1 | Rewrote all 90 host references `www.kneuralabs.com` → `kneuralabs.com` (canonicals, `og:url`, `og:image`, `twitter:image`, JSON-LD `@id`/`url`/`publisher`, sitemap, robots). | Aligns every ranking signal with the host the site is actually served from (per `CNAME`). Consolidates link equity onto one canonical host. | High |
+| 2 | `robots.txt`: removed `Disallow: /pages/`; refreshed the AI-crawler allow-list (added `OAI-SearchBot`, `ChatGPT-User`, `Google-Extended`); apex `Sitemap:`. | Makes Privacy/Terms crawlable (EEAT); explicitly welcomes AI-search crawlers for citation. | Medium |
+| 3 | `sitemap.xml`: apex host, added `pages/privacy.html` + `pages/terms.html`, refreshed `lastmod`. | Complete, accurate index coverage. | Medium |
+| 4 | Downscaled `logo.png` 627×627/424 KB → 256×256/63 KB (LANCZOS, optimized). Still 4.3× the 60 px display size and >112 px Google org-logo minimum. | ~357 KB saved on **every** page load → faster LCP/FCP, less bandwidth, better crawl efficiency. | High |
+| 5 | Added `WebPage` + `BreadcrumbList` JSON-LD to `studio.html` (matches house style). | Schema parity; breadcrumb eligibility. | Medium |
+| 6 | Tightened `index.html` meta description 305 → ~160 chars, entity-forward. | Full display in SERPs; no truncation. | Low |
+
+All 10 JSON-LD blocks validated as parseable after the changes.
+
+---
+
+## Continuous Improvement Backlog
+
+Ordered by (impact ÷ effort). None are blocking; the Critical/High items are done.
+
+| ID | Priority | Item | Impact | Effort |
+|----|----------|------|--------|--------|
+| B1 | High | **Self-host fonts** (or trim weights). Inter is loaded as a full variable axis (100–900, roman+italic) + JetBrains Mono from Google Fonts — a render-blocking third-party request on every page. Self-hosting `.woff2` (or subsetting) removes the extra connection and improves LCP/FCP/CLS. | High | Med |
+| B2 | Med | **Modern image formats.** Ship `og-image` and `logo` as WebP/AVIF via `<picture>`; the logo is the same on every page so the win compounds. | Med | Med |
+| B3 | Med | **Dedicated S1–S4 service pages.** Individual landing pages (one per service) would target commercial-intent long-tail keywords far better than a single `services.html`, and enable per-service `Service`/`FAQPage` schema and internal linking hubs. | High | High |
+| B4 | Med | Add `Article`/`BlogPosting` schema to Insights entries if/when they become dated articles (currently `FAQPage`, which is correct for the Q&A format). | Med | Low |
+| B5 | Low | Add `BreadcrumbList` (+ minimal `WebPage`) JSON-LD to `pages/privacy.html` and `pages/terms.html` for schema parity now that they're indexed. | Low | Low |
+| B6 | Low | Set `<html lang="en-US">` to match JSON-LD `inLanguage`; consider dropping the deprecated `<meta name="keywords">` (ignored by search engines). | Low | Low |
+| B7 | High | **Post-deploy verification** (needs live site — blocked in this env by outbound network policy): run Lighthouse + PageSpeed Insights, validate schema in Google Rich Results Test, and submit `sitemap.xml` in Google Search Console + Bing Webmaster Tools. | High | Low |
+| B8 | Low | Per-page OG images (currently all pages share one `og-image.png`) for richer social/AI cards on key pages. | Low | Med |
+| B9 | Ongoing | Content depth + linkable assets (original research, benchmarks on NIST AI RMF / ISO 42001 readiness) to earn citations and backlinks — the durable lever for topical authority and AI-search inclusion. | High | High |
+
+---
+
+## Notes / Non-issues (verified, no action needed)
+
+- `WebSite` JSON-LD intentionally omits `SearchAction` — the site has no search endpoint, so a `SearchAction` would point nowhere.
+- One `<h1>` per page across all 12 pages ✓
+- `skip-link`, ARIA labels on nav/menu/toggle, image `alt` text, and
+  `width`/`height` on `<img>` (prevents CLS) are all present ✓
+- Fonts already use a non-blocking `preload` + `media="print"` swap with a
+  `<noscript>` fallback ✓
+- `prefers-reduced-motion` respected (matrix canvas + reveal animations) ✓
