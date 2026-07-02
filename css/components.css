@@ -785,7 +785,8 @@ html[data-theme="dark"] .menu-close:hover { background: var(--ink); border-color
     padding-bottom var(--dur-s) var(--ease-out);
 }
 .mobile-nav .nav-group.open .mobile-sub {
-  max-height: 320px;
+  /* Must exceed the tallest submenu (Services: 9 rows ≈ 450px) or items clip */
+  max-height: 640px;
   opacity: 1;
   padding-bottom: 12px;
 }
