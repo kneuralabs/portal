@@ -114,6 +114,20 @@ zero console errors, zero failed requests; all 16 internal link targets resolve.
 
 ---
 
+## Fixed — sixth pass (2026-07-02) — per-page OG images
+
+| # | Change | Why it matters | Impact |
+|---|--------|----------------|--------|
+| 15 | Generated **13 branded per-page OG cards** (1200×630 PNG, ~44–60 KB each) under `assets/images/og/` — title, subtitle, eyebrow, logo, and standards line rendered in Inter on the site's paper/ink/sienna palette — and rewired `og:image` + `twitter:image` on all 13 pages (services hub, the four S1–S4 pages, journey, launch-program, savings, studio, insights, about, contact, careers). | Each shared/cited link now shows a page-specific card instead of one generic image — better CTR from social and AI-search surfaces, and clearer link previews. | Med |
+
+The home page keeps the flagship shared `og-image.png` by design;
+`pages/privacy.html`/`pages/terms.html` are `noindex` and carry no OG tags.
+Titles auto-fit/wrap (verified on the longest, "Governance Framework Setup").
+All 28 `og:image`/`twitter:image` refs resolve to real files; full 16-page
+audit re-run clean.
+
+---
+
 ## Continuous Improvement Backlog
 
 Ordered by (impact ÷ effort). None are blocking; the Critical/High items are done.
@@ -127,7 +141,7 @@ Ordered by (impact ÷ effort). None are blocking; the Critical/High items are do
 | ~~B5~~ | ⊘ Won't do | `BreadcrumbList` JSON-LD on `pages/privacy.html`/`pages/terms.html` — evaluated and skipped: both are `noindex`, so schema is inert (no rich results). Reconsider only if they're made indexable. | Low | Low |
 | ~~B6~~ | ✅ Mostly done | `lang="en-US"` set on all 12 pages (third pass). `<meta name="keywords">` left in place — deprecated/ignored by search engines but harmless; removing it is pure churn. | Low | Low |
 | B7 | High | **Post-deploy verification** (needs live site — blocked in this env by outbound network policy): run Lighthouse + PageSpeed Insights, validate schema in Google Rich Results Test, and submit `sitemap.xml` in Google Search Console + Bing Webmaster Tools. | High | Low |
-| B8 | Low | Per-page OG images (currently all pages share one `og-image.png`) for richer social/AI cards on key pages. | Low | Med |
+| ~~B8~~ | ✅ Done | ~~Per-page OG images.~~ 13 branded cards shipped (sixth pass) under `assets/images/og/`; home keeps the flagship shared card. | Low | Med |
 | B9 | Ongoing | Content depth + linkable assets (original research, benchmarks on NIST AI RMF / ISO 42001 readiness) to earn citations and backlinks — the durable lever for topical authority and AI-search inclusion. | High | High |
 
 ---
@@ -135,7 +149,7 @@ Ordered by (impact ÷ effort). None are blocking; the Critical/High items are do
 ## Notes / Non-issues (verified, no action needed)
 
 - `WebSite` JSON-LD intentionally omits `SearchAction` — the site has no search endpoint, so a `SearchAction` would point nowhere.
-- One `<h1>` per page across all 12 pages ✓
+- One `<h1>` per page across all 16 pages ✓
 - `skip-link`, ARIA labels on nav/menu/toggle, image `alt` text, and
   `width`/`height` on `<img>` (prevents CLS) are all present ✓
 - Fonts are self-hosted (latin-subset Inter + JetBrains Mono `.woff2`) with
