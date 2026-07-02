@@ -18,12 +18,12 @@ savings calculator, sensible titles/descriptions, and AI-crawler-friendly
 Scores are informed estimates (no live Lighthouse/CrUX field data available from
 this environment — see backlog item B7).
 
-| Dimension            | Before | After (this pass) |
-|----------------------|:------:|:-----------------:|
-| Overall SEO          |  ~78   |       ~90         |
+| Dimension            | Before | After (latest) |
+|----------------------|:------:|:--------------:|
+| Overall SEO          |  ~78   |       ~91         |
 | Technical SEO        |  ~72   |       ~92         |
 | Content SEO          |  ~88   |       ~88         |
-| Performance          |  ~70   |       ~82         |
+| Performance          |  ~70   |       ~88         |
 | Accessibility        |  ~90   |       ~90         |
 | AI Search Readiness  |  ~86   |       ~92         |
 
@@ -46,7 +46,7 @@ this environment — see backlog item B7).
 
 ---
 
-## Fixed in this pass
+## Fixed — first pass (host, crawl, logo, schema)
 
 | # | Change | Why it matters | Impact |
 |---|--------|----------------|--------|
@@ -61,17 +61,28 @@ All 10 JSON-LD blocks validated as parseable after the changes.
 
 ---
 
+## Fixed — second pass (2026-07-02)
+
+| # | Change | Why it matters | Impact |
+|---|--------|----------------|--------|
+| 7 | **Self-hosted the fonts** (backlog B1). Replaced the Google Fonts `<link>` + two cross-origin `preconnect`s on all 12 pages with a local `css/fonts.css` + latin-subset `.woff2` (Inter Variable roman+italic, JetBrains Mono Variable) under `assets/fonts/`, plus a `preload` for the primary Inter file. | Removes a render-blocking third-party request and its extra DNS/TLS handshake on every page → faster FCP/LCP; fonts cached first-party. Same glyph coverage (verified: every letter on the site is Latin-1). | High |
+| 8 | Removed `pages/privacy.html` + `pages/terms.html` from `sitemap.xml`. | Both are deliberately `noindex`; listing `noindex` URLs in a sitemap triggers a "Submitted URL marked noindex" warning in Search Console. They stay crawlable (robots + footer links) so Google still sees them and their `noindex`. | Low |
+
+Verified in headless Chromium (light + dark): all three font faces load with correct variable weight ranges, zero failed requests, layout unchanged.
+
+---
+
 ## Continuous Improvement Backlog
 
 Ordered by (impact ÷ effort). None are blocking; the Critical/High items are done.
 
 | ID | Priority | Item | Impact | Effort |
 |----|----------|------|--------|--------|
-| B1 | High | **Self-host fonts** (or trim weights). Inter is loaded as a full variable axis (100–900, roman+italic) + JetBrains Mono from Google Fonts — a render-blocking third-party request on every page. Self-hosting `.woff2` (or subsetting) removes the extra connection and improves LCP/FCP/CLS. | High | Med |
+| ~~B1~~ | ✅ Done | ~~Self-host fonts.~~ Done in the second pass above — latin-subset Inter + JetBrains Mono, self-hosted under `assets/fonts/`, render-blocking Google Fonts request removed. | High | Med |
 | B2 | Med | **Modern image formats.** Ship `og-image` and `logo` as WebP/AVIF via `<picture>`; the logo is the same on every page so the win compounds. | Med | Med |
 | B3 | Med | **Dedicated S1–S4 service pages.** Individual landing pages (one per service) would target commercial-intent long-tail keywords far better than a single `services.html`, and enable per-service `Service`/`FAQPage` schema and internal linking hubs. | High | High |
 | B4 | Med | Add `Article`/`BlogPosting` schema to Insights entries if/when they become dated articles (currently `FAQPage`, which is correct for the Q&A format). | Med | Low |
-| B5 | Low | Add `BreadcrumbList` (+ minimal `WebPage`) JSON-LD to `pages/privacy.html` and `pages/terms.html` for schema parity now that they're indexed. | Low | Low |
+| B5 | Low | Optional `BreadcrumbList` JSON-LD on `pages/privacy.html`/`pages/terms.html`. Low value — both are intentionally `noindex`, so rich results don't apply; only worth doing if they're ever made indexable. | Low | Low |
 | B6 | Low | Set `<html lang="en-US">` to match JSON-LD `inLanguage`; consider dropping the deprecated `<meta name="keywords">` (ignored by search engines). | Low | Low |
 | B7 | High | **Post-deploy verification** (needs live site — blocked in this env by outbound network policy): run Lighthouse + PageSpeed Insights, validate schema in Google Rich Results Test, and submit `sitemap.xml` in Google Search Console + Bing Webmaster Tools. | High | Low |
 | B8 | Low | Per-page OG images (currently all pages share one `og-image.png`) for richer social/AI cards on key pages. | Low | Med |
@@ -85,6 +96,6 @@ Ordered by (impact ÷ effort). None are blocking; the Critical/High items are do
 - One `<h1>` per page across all 12 pages ✓
 - `skip-link`, ARIA labels on nav/menu/toggle, image `alt` text, and
   `width`/`height` on `<img>` (prevents CLS) are all present ✓
-- Fonts already use a non-blocking `preload` + `media="print"` swap with a
-  `<noscript>` fallback ✓
+- Fonts are self-hosted (latin-subset Inter + JetBrains Mono `.woff2`) with
+  `font-display: swap` and a `preload` on the primary face ✓
 - `prefers-reduced-motion` respected (matrix canvas + reveal animations) ✓
