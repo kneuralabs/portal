@@ -29,7 +29,7 @@
 }
 .section-head h2 {
   font-family: var(--display);
-  font-weight: 600;
+  font-weight: 400;
   font-size: clamp(32px, 4.2vw, 56px);
   letter-spacing: -.02em;
   line-height: 1.08;
@@ -50,7 +50,7 @@
 }
 .svc-hero h1 {
   font-family: var(--display);
-  font-weight: 600;
+  font-weight: 400;
   font-size: clamp(40px, 6vw, 84px);
   letter-spacing: -.022em;
   margin: 18px 0 0;
