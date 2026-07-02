@@ -20,6 +20,19 @@
       if (!src || src.startsWith('http') || src.startsWith('../') || src.startsWith('/')) return;
       el.setAttribute('src', '../' + src);
     });
+    // <source srcset> (e.g. <picture>) — same relative-path fix as src
+    root.querySelectorAll('[srcset]').forEach(el => {
+      const srcset = el.getAttribute('srcset');
+      if (!srcset) return;
+      el.setAttribute('srcset', srcset.split(',').map(part => {
+        const seg = part.trim();
+        if (!seg) return part;
+        const [url, ...desc] = seg.split(/\s+/);
+        if (!url || url.startsWith('http') || url.startsWith('../') ||
+            url.startsWith('/') || url.startsWith('data:')) return seg;
+        return ['../' + url, ...desc].join(' ');
+      }).join(', '));
+    });
   }
 
   // Fetch with a 3s timeout; one retry on failure (network error, timeout, or !ok).

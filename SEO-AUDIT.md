@@ -86,6 +86,17 @@ internal link targets resolve on disk — no broken links.
 
 ---
 
+## Fixed — fourth pass (2026-07-02) — modern image formats
+
+| # | Change | Why it matters | Impact |
+|---|--------|----------------|--------|
+| 11 | Serve the logo as **AVIF (3 KB) + WebP (3 KB)** via `<picture>` in nav + footer, with the PNG (63 KB) as fallback (backlog B2). Extended `components.js` `fixPaths` to also rewrite `srcset`, so the `<picture>` sources resolve correctly on `/pages/` subdir pages. | The logo loads on every page; ~60 KB → ~3 KB for the ~all browsers that support AVIF/WebP, PNG kept for older ones. Verified in Chromium: root + subdir pages both load `logo.avif` (200), no 404s. | Med |
+
+`og-image.png` was intentionally left as PNG — social and AI scrapers handle PNG
+most reliably, and WebP/AVIF OG images risk broken preview cards.
+
+---
+
 ## Continuous Improvement Backlog
 
 Ordered by (impact ÷ effort). None are blocking; the Critical/High items are done.
@@ -93,10 +104,10 @@ Ordered by (impact ÷ effort). None are blocking; the Critical/High items are do
 | ID | Priority | Item | Impact | Effort |
 |----|----------|------|--------|--------|
 | ~~B1~~ | ✅ Done | ~~Self-host fonts.~~ Done in the second pass above — latin-subset Inter + JetBrains Mono, self-hosted under `assets/fonts/`, render-blocking Google Fonts request removed. | High | Med |
-| B2 | Med | **Modern image formats.** Ship `og-image` and `logo` as WebP/AVIF via `<picture>`; the logo is the same on every page so the win compounds. | Med | Med |
+| ~~B2~~ | ✅ Done | ~~Modern image formats.~~ Logo shipped as AVIF + WebP via `<picture>` (fourth pass); `og-image` left PNG for scraper compatibility. | Med | Med |
 | B3 | Med | **Dedicated S1–S4 service pages.** Individual landing pages (one per service) would target commercial-intent long-tail keywords far better than a single `services.html`, and enable per-service `Service`/`FAQPage` schema and internal linking hubs. | High | High |
 | B4 | Med | Add `Article`/`BlogPosting` schema to Insights entries if/when they become dated articles (currently `FAQPage`, which is correct for the Q&A format). | Med | Low |
-| B5 | Low | Optional `BreadcrumbList` JSON-LD on `pages/privacy.html`/`pages/terms.html`. Low value — both are intentionally `noindex`, so rich results don't apply; only worth doing if they're ever made indexable. | Low | Low |
+| ~~B5~~ | ⊘ Won't do | `BreadcrumbList` JSON-LD on `pages/privacy.html`/`pages/terms.html` — evaluated and skipped: both are `noindex`, so schema is inert (no rich results). Reconsider only if they're made indexable. | Low | Low |
 | ~~B6~~ | ✅ Mostly done | `lang="en-US"` set on all 12 pages (third pass). `<meta name="keywords">` left in place — deprecated/ignored by search engines but harmless; removing it is pure churn. | Low | Low |
 | B7 | High | **Post-deploy verification** (needs live site — blocked in this env by outbound network policy): run Lighthouse + PageSpeed Insights, validate schema in Google Rich Results Test, and submit `sitemap.xml` in Google Search Console + Bing Webmaster Tools. | High | Low |
 | B8 | Low | Per-page OG images (currently all pages share one `og-image.png`) for richer social/AI cards on key pages. | Low | Med |
