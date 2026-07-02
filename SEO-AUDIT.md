@@ -72,6 +72,20 @@ Verified in headless Chromium (light + dark): all three font faces load with cor
 
 ---
 
+## Fixed — third pass (2026-07-02) — verification + polish
+
+Full-site working-state check in headless Chromium (all 12 pages): every page
+renders with nav + footer injected, exactly one `<h1>`, canonical + title
+present, and **zero console errors and zero failed/404 requests**. All 12
+internal link targets resolve on disk — no broken links.
+
+| # | Change | Why it matters | Impact |
+|---|--------|----------------|--------|
+| 9  | `<html lang="en">` → `<html lang="en-US">` on all 12 pages (backlog B6). | Matches the JSON-LD `inLanguage: en-US` — a precise language/region signal for search and assistive tech. | Low |
+| 10 | Tightened 5 over-long meta descriptions (services, journey, launch-program, insights, careers) from ~205–240 → ~153–160 chars. | Full display in SERPs without truncation; entity-forward. | Low |
+
+---
+
 ## Continuous Improvement Backlog
 
 Ordered by (impact ÷ effort). None are blocking; the Critical/High items are done.
@@ -83,7 +97,7 @@ Ordered by (impact ÷ effort). None are blocking; the Critical/High items are do
 | B3 | Med | **Dedicated S1–S4 service pages.** Individual landing pages (one per service) would target commercial-intent long-tail keywords far better than a single `services.html`, and enable per-service `Service`/`FAQPage` schema and internal linking hubs. | High | High |
 | B4 | Med | Add `Article`/`BlogPosting` schema to Insights entries if/when they become dated articles (currently `FAQPage`, which is correct for the Q&A format). | Med | Low |
 | B5 | Low | Optional `BreadcrumbList` JSON-LD on `pages/privacy.html`/`pages/terms.html`. Low value — both are intentionally `noindex`, so rich results don't apply; only worth doing if they're ever made indexable. | Low | Low |
-| B6 | Low | Set `<html lang="en-US">` to match JSON-LD `inLanguage`; consider dropping the deprecated `<meta name="keywords">` (ignored by search engines). | Low | Low |
+| ~~B6~~ | ✅ Mostly done | `lang="en-US"` set on all 12 pages (third pass). `<meta name="keywords">` left in place — deprecated/ignored by search engines but harmless; removing it is pure churn. | Low | Low |
 | B7 | High | **Post-deploy verification** (needs live site — blocked in this env by outbound network policy): run Lighthouse + PageSpeed Insights, validate schema in Google Rich Results Test, and submit `sitemap.xml` in Google Search Console + Bing Webmaster Tools. | High | Low |
 | B8 | Low | Per-page OG images (currently all pages share one `og-image.png`) for richer social/AI cards on key pages. | Low | Med |
 | B9 | Ongoing | Content depth + linkable assets (original research, benchmarks on NIST AI RMF / ISO 42001 readiness) to earn citations and backlinks — the durable lever for topical authority and AI-search inclusion. | High | High |
